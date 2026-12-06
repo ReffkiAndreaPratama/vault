@@ -1,0 +1,22 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static analysis (PSScriptAnalyzer)
+        shell: powershell
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $issues = Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error, Warning
+          $issues | Format-Table -AutoSize
+          if ($issues | Where-Object { $_.Severity -eq 'Error' }) { exit 1 }
+      - name: Run self-test
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File .\Test-Vault.ps1

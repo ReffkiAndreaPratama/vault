@@ -92,3 +92,6 @@ try {
     Write-Host "  Hasil: $script:Pass lulus, $script:Fail gagal" -ForegroundColor $(if ($script:Fail -eq 0) { 'Green' } else { 'Red' })
     Write-Host ''
 }
+
+# Kode keluar non-nol kalau ada tes gagal, supaya CI ikut gagal.
+if ($script:Fail -gt 0) { exit 1 }
